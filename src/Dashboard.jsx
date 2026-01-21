@@ -5,6 +5,8 @@ import { USERS, ASSIGNMENTS } from './constants';
 import { Calendar, Users, MessageSquare, LogOut, Plus, Check, X, Play, Square, Trash2, AlertCircle } from 'lucide-react';
 import Chat from './Chat';
 import { compressAssignments, decompressAssignments } from './utils/compression';
+import { requestNotificationPermission, notifyNewMeeting, notifyAssignment, notifyMeetingStart, notifyConfirmation } from './utils/notifications';
+import { downloadIcsFile } from './utils/calendar';
 
 const Dashboard = () => {
     const { user, logout } = useAuth();
@@ -26,6 +28,9 @@ const Dashboard = () => {
     const [newType, setNewType] = useState('Miércoles');
 
     useEffect(() => {
+        // Request notification permission on load
+        requestNotificationPermission();
+
         const fetchMeetings = async () => {
             try {
                 if (!isConfigured) {
@@ -113,6 +118,9 @@ const Dashboard = () => {
             setMeetings([newDoc, ...meetings]);
             setShowAddMeeting(false);
             setNewDate('');
+
+            // Notify about new meeting
+            notifyNewMeeting(newDate, newType);
         } catch (error) {
             console.error("Error creating meeting:", error);
         }
@@ -150,6 +158,11 @@ const Dashboard = () => {
             setMeetings(meetings.map(m =>
                 m.id === meetingId ? { ...m, assignments: compressed } : m
             ));
+
+            // Notify about assignment
+            if (brotherName) {
+                notifyAssignment(position, brotherName);
+            }
         } catch (error) {
             console.error("Error handling assignment:", error);
         }
@@ -171,6 +184,14 @@ const Dashboard = () => {
                 meetingId,
                 { status }
             );
+
+            // Notify when meeting starts
+            if (status === 'in-progress') {
+                const meeting = meetings.find(m => m.id === meetingId);
+                if (meeting) {
+                    notifyMeetingStart(meeting.type);
+                }
+            }
         } catch (error) {
             console.error("Error setting meeting status:", error);
         }
@@ -207,6 +228,8 @@ const Dashboard = () => {
             setMeetings(meetings.map(m =>
                 m.id === meetingId ? { ...m, assignments: compressed } : m
             ));
+
+            notifyConfirmation(user.name, confirmed, position);
         } catch (error) {
             console.error("Error handling confirmation:", error);
         }
@@ -337,6 +360,13 @@ const Dashboard = () => {
                                         <div className="meeting-info">
                                             <span className="meeting-date">{meeting.date}</span>
                                             <span className="meeting-type">{meeting.type}</span>
+                                            <button
+                                                className="calendar-btn"
+                                                onClick={() => downloadIcsFile(meeting.date, meeting.type)}
+                                                title="Añadir aviso a las 5 PM"
+                                            >
+                                                📅 Agendar
+                                            </button>
                                         </div>
                                         <div className="meeting-actions">
                                             {user.role === 'admin' && (
@@ -363,6 +393,7 @@ const Dashboard = () => {
                                                         <select
                                                             value={assign?.name || ''}
                                                             onChange={(e) => handleAssignment(meeting.id, pos, e.target.value)}
+                                                            className={assign?.confirmed === true ? 'confirmed-select' : assign?.confirmed === false ? 'rejected-select' : ''}
                                                         >
                                                             <option value="">--</option>
                                                             {USERS.map(u => <option key={u.name} value={u.name}>{u.name}</option>)}

@@ -4,6 +4,7 @@ import { useAuth } from './AuthContext';
 import { PREDEFINED_PHRASES } from './constants';
 import { decompressAssignments } from './utils/compression';
 import { Send, AlertCircle } from 'lucide-react';
+import { notifyChatMessage } from './utils/notifications';
 
 const Chat = ({ meeting }) => {
     const { user } = useAuth();
@@ -85,6 +86,11 @@ const Chat = ({ meeting }) => {
                         if (response.events.includes('databases.*.collections.*.documents.*.create')) {
                             if (response.payload.meetingId === meeting.id) {
                                 fetchMessages();
+
+                                // Notify if it's not my own message
+                                if (response.payload.sender !== user.name) {
+                                    notifyChatMessage(response.payload.sender, response.payload.text);
+                                }
                             }
                         }
                     }
