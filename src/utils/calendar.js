@@ -36,10 +36,21 @@ export const downloadIcsFile = async (date, type) => {
     }
 
     try {
-        const [year, month, day] = date.split('-').map(Number);
+        const parts = date.split('-').map(Number);
+
+        if (parts.length !== 3 || parts.some(isNaN)) {
+            throw new Error(`Invalid Date Format: "${date}" (Expected YYYY-MM-DD)`);
+        }
+
+        const [year, month, day] = parts;
 
         // Meeting starts at 19:30
         const startDate = new Date(year, month - 1, day, 19, 30, 0);
+
+        if (isNaN(startDate.getTime())) {
+            throw new Error("Local Date construction failed");
+        }
+
         const endDate = new Date(year, month - 1, day, 21, 0, 0);
 
         // Alert at 5:00 PM (17:00) -> 2.5 hours before 19:30
