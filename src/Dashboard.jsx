@@ -360,25 +360,13 @@ const Dashboard = () => {
                                         <div className="meeting-info">
                                             <span className="meeting-date">{meeting.date}</span>
                                             <span className="meeting-type">{meeting.type}</span>
-                                            <div className="calendar-actions">
-                                                <button
-                                                    className="calendar-btn"
-                                                    onClick={() => downloadIcsFile(meeting.date, meeting.type)}
-                                                    title="Descargar archivo con alarma (5 PM)"
-                                                >
-                                                    📅 Archivo
-                                                </button>
-                                                <a
-                                                    href={generateGoogleCalendarUrl(meeting.date, meeting.type)}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="calendar-btn"
-                                                    title="Abrir en Google Calendar"
-                                                    style={{ textDecoration: 'none' }}
-                                                >
-                                                    🗓️ Google
-                                                </a>
-                                            </div>
+                                            <button
+                                                className="calendar-btn"
+                                                onClick={() => downloadIcsFile(meeting.date, meeting.type)}
+                                                title="Añadir al calendario del dispositivo"
+                                            >
+                                                📅 Agendar en Celular
+                                            </button>
                                         </div>
                                         <div className="meeting-actions">
                                             {user.role === 'admin' && (

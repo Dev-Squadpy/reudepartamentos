@@ -213,8 +213,41 @@ select {
 .meeting-main {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 15px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.meeting-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.calendar-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 8px 12px;
+  /* Aumentado para mejor tacto */
+  border-radius: 8px;
+  font-size: 0.9rem;
+  /* Un poco más grande */
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+  margin-top: 5px;
+  align-self: flex-start;
+}
+
+.meeting-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 5px;
 }
 
 .meeting-date {
@@ -257,32 +290,6 @@ select {
   gap: 5px;
 }
 
-.calendar-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 5px;
-}
-
-.calendar-btn {
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--text);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 0.8rem;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.2s;
-  margin-top: 5px;
-}
-
-.calendar-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
-  transform: translateY(-1px);
-}
-
 .btn-stop {
   background: var(--error);
   color: white;
@@ -312,12 +319,6 @@ select {
   background: #ef4444;
   border-color: #ef4444;
   transform: scale(1.05);
-}
-
-.meeting-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 
 .assigned-name {
