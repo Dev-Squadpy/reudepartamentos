@@ -29,7 +29,7 @@ export const generateGoogleCalendarUrl = (date, type) => {
     }
 };
 
-export const downloadIcsFile = (date, type) => {
+export const downloadIcsFile = async (date, type) => {
     if (!date) {
         alert("Fecha no válida");
         return;
@@ -68,27 +68,38 @@ END:VCALENDAR`;
 
         const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
 
-        // Mobile compatibility check
-        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        // Modern Mobile Approach: Web Share API
+        // This works best on Android/iOS to open the file directly in the system calendar app
+        try {
+            const file = new File([icsContent], `reunion-${date}.ics`, { type: 'text/calendar' });
 
-        if (isMobile) {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                window.location.href = e.target.result;
-            };
-            reader.readAsDataURL(blob);
-        } else {
-            const url = window.URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.setAttribute('download', `reunion-${date}.ics`);
-            document.body.appendChild(link);
-            link.click();
-            setTimeout(() => {
-                document.body.removeChild(link);
-                window.URL.revokeObjectURL(url);
-            }, 100);
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                    files: [file],
+                    title: `Reunión ${type}`,
+                    text: 'Añadir a calendario'
+                });
+                return; // Supported and executed
+            }
+        } catch (shareError) {
+            console.log("Web Share API not supported or cancelled", shareError);
+            // Continue to fallback
         }
+
+        // Fallback for Desktop or browsers without Share API
+        // Using standard anchor download which has better support than FileReader data:uri in new browsers
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', `reunion-${date}.ics`);
+        document.body.appendChild(link);
+        link.click();
+
+        // Cleanup
+        setTimeout(() => {
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+        }, 100);
     } catch (error) {
         console.error("Error generating calendar file:", error);
         alert("Error al generar el archivo del calendario. Intente usar la opción de Google Calendar.");
