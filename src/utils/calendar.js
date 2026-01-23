@@ -88,7 +88,6 @@ END:VCALENDAR`;
 
         // Fallback for Desktop or browsers without Share API
         // Using standard anchor download which has better support than FileReader data:uri in new browsers
-        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
@@ -103,6 +102,6 @@ END:VCALENDAR`;
         }, 100);
     } catch (error) {
         console.error("Error generating calendar file:", error);
-        alert("Error al generar el archivo del calendario. Intente usar la opción de Google Calendar.");
+        alert(`Error técnico: ${error.message}. Por favor envía una captura de este mensaje.`);
     }
 };
