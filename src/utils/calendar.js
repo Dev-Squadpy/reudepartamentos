@@ -2,8 +2,11 @@ export const generateGoogleCalendarUrl = (date, type) => {
     if (!date) return '#';
 
     try {
+        // Normalize date if it comes as ISO string (e.g. 2026-01-24T00:00:00.000+00:00)
+        const cleanDate = date.includes('T') ? date.split('T')[0] : date;
+
         // Parse date (YYYY-MM-DD)
-        const [year, month, day] = date.split('-').map(Number);
+        const [year, month, day] = cleanDate.split('-').map(Number);
 
         // Set time to 7:30 PM (19:30)
         const startDate = new Date(year, month - 1, day, 19, 30, 0);
@@ -36,7 +39,10 @@ export const downloadIcsFile = async (date, type) => {
     }
 
     try {
-        const parts = date.split('-').map(Number);
+        // Normalize date if it comes as ISO string
+        const cleanDate = date.includes('T') ? date.split('T')[0] : date;
+
+        const parts = cleanDate.split('-').map(Number);
 
         if (parts.length !== 3 || parts.some(isNaN)) {
             throw new Error(`Invalid Date Format: "${date}" (Expected YYYY-MM-DD)`);
